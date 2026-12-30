@@ -19,6 +19,7 @@ h1{font-size:clamp(52px,9vw,104px);font-weight:900;line-height:1.1;margin:0 0 10
 #tag{color:var(--mu);max-width:40ch;margin:0 0 26px}
 .srch{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:4px 18px;max-width:440px;margin-bottom:22px;box-shadow:0 6px 24px -14px #5a4a2c66}
 .srch input{flex:1;border:0;background:none;font:inherit;font-size:16px;padding:8px 0;color:var(--ink);outline:0;min-width:0}.srch svg{color:var(--ac);flex:none}
+.qs{font-size:14px;color:var(--mu);margin:-12px 0 14px;min-height:22px}.qs a{color:var(--ac)}
 .btn{display:inline-block;padding:9px 26px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;margin:4px 0 4px 8px;background:none;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);transition:.2s}
 .btn.m,.chips .on{background:var(--ink);color:var(--bg)}.btn:hover{transform:translateY(-2px)}
 .arch{position:relative;justify-self:center;width:min(380px,100%);aspect-ratio:3/4;border:0;padding:0;cursor:pointer;border-radius:999px 999px 18px 18px;overflow:hidden;background:var(--bg2);box-shadow:0 40px 70px -28px #5a4a2c88;outline:8px solid var(--card);outline-offset:-1px}
@@ -44,7 +45,7 @@ dialog img{width:100%;max-height:78vh;object-fit:contain}dialog iframe{width:100
 </style></head><body>
 <div class="w"><nav><b>دنیای دیگر</b><div class="l"><a href="#about">درباره من</a><a href="#gallery">آثار</a><a href="#videos">ویدیوها</a><a href="#contact">ارتباط</a><button class="ib" id="sb" aria-label="جستجو"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div></nav></div>
 <header class="hero w"><div><p class="kick">Dunyaye Degar</p><h1>دنیای دیگر</h1><p id="tag"></p>
-<label class="srch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="جستجو در آثار و ویدیوها…" aria-label="جستجو"></label>
+<label class="srch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="جستجو در آثار و ویدیوها…" aria-label="جستجو" enterkeyhint="search"></label><p class="qs" id="qs" aria-live="polite"></p>
 <a class="btn m" href="#gallery">دیدن آثار</a><a class="btn" href="#videos">ویدیوها</a></div>
 <button class="arch" id="hero" hidden aria-label="نمایش اثر"><img id="himg" alt=""><span id="hcap"></span></button></header>
 <div class="w"><section id="about"><h2>درباره من</h2><div class="tg"><button class="on" data-l="fa">فارسی</button><button data-l="en">English</button></div><div class="ab" id="afa"></div><div class="ab" id="aen" lang="en" dir="ltr" hidden></div></section>
@@ -76,14 +77,15 @@ function draw(){
  const r=imgs.filter(i=>(F==='*'||(F==='★'?i.featured:i.category===F))&&hit(i)),v=vids.filter(hit);
  $('#gal').innerHTML=r.map(i=>`<button class="it" data-id="${i.id}"><img loading="lazy" src="${esc(url(i))}" alt="${esc(i.title)}"><span>${esc(i.title)}</span></button>`).join('')||`<p class="none">${Q?'نتیجه‌ای پیدا نشد.':'هنوز اثری منتشر نشده است.'}</p>`;
  $('#vid').innerHTML=v.map(i=>`<button class="it" data-id="${i.id}"><div class="pic"><img loading="lazy" src="https://img.youtube.com/vi/${esc(i.ref)}/hqdefault.jpg" alt="${esc(i.title)}"></div><span>${esc(i.title)}</span></button>`).join('')||`<p class="none">${Q?'نتیجه‌ای پیدا نشد.':'هنوز ویدیویی منتشر نشده است.'}</p>`;
- $('#gs').textContent=Q?`نتایج جستجو برای «${Q}»`:''}
+ $('#gs').textContent=Q?`نتایج جستجو برای «${Q}»`:'';
+ $('#qs').innerHTML=Q?(r.length||v.length?`${r.length} اثر و ${v.length} ویدیو پیدا شد · <a href="#gallery">دیدن آثار</a> · <a href="#videos">دیدن ویدیوها</a>`:'نتیجه‌ای پیدا نشد.'):''}
 const used=cats.map(x=>x.name).filter(n=>imgs.some(i=>i.category===n)),fs=['*',...(imgs.some(i=>i.featured)?['★']:[]),...used];
 $('#chips').innerHTML=fs.map((n,k)=>`<button data-f="${esc(n)}" class="${k?'':'on'}">${n==='*'?'همه':n==='★'?'منتخب':esc(n)}</button>`).join('');
 $('#chips').onclick=e=>{const x=e.target.closest('button');if(!x)return;document.querySelectorAll('#chips button').forEach(y=>y.classList.toggle('on',y===x));F=x.dataset.f;draw()};
 draw();
 const hp=imgs.find(i=>i.featured)||imgs[0];
 if(hp){$('#himg').src=url(hp);$('#himg').alt=hp.title;$('#hcap').textContent=hp.title;$('#hero').hidden=false;$('#hero').dataset.id=hp.id}
-$('#q').oninput=e=>{Q=e.target.value.trim().toLowerCase();draw();if(Q)$('#gallery').scrollIntoView({behavior:'smooth'})};
+$('#q').oninput=e=>{Q=e.target.value.trim().toLowerCase();draw()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#q').blur();$('#gallery').scrollIntoView({behavior:'smooth'})}};
 $('#sb').onclick=()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#q').focus(),350)};
 const open=e=>{const x=e.target.closest('[data-id]');if(!x)return;const i=it.find(v=>v.id===x.dataset.id);if(!i)return;$('#dc').innerHTML=i.kind==='youtube'?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(i.ref)}?autoplay=1" allow="autoplay;encrypted-media;fullscreen" title="${esc(i.title)}"></iframe>`:`<img src="${esc(url(i))}" alt="${esc(i.title)}">`+(i.description?`<p>${esc(i.description)}</p>`:'');$('#dl').showModal()};
 $('#gal').onclick=open;$('#vid').onclick=open;$('#hero').onclick=open;
